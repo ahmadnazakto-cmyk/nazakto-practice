@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NAZAKTO Partner — Demo Restaurant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="header">
+    <h1>NAZAKTO Partner — Demo Restaurant</h1>
+    <p>Fresh Food, Fast Delivery</p>
+  </div>
+
+  <!-- Category Buttons -->
+  <div class="filters">
+    <button onclick="filterMenu('all')">All</button>
+    <button onclick="filterMenu('burgers')">Burgers</button>
+    <button onclick="filterMenu('pizzas')">Pizzas</button>
+    <button onclick="filterMenu('drinks')">Drinks</button>
+  </div>
+
+  <!-- Menu Items -->
+  <div class="menu">
+    <div class="card burgers">
+      <h3>Zinger Burger</h3>
+      <p>Crispy chicken fillet with special sauce</p>
+      <p class="price">Rs. 550</p>
+      <button onclick="addToCart('Zinger Burger', 550)">Add to Cart</button>
+    </div>
+
+    <div class="card burgers">
+      <h3>Beef Cheese Burger</h3>
+      <p>Juicy beef patty with melted cheddar</p>
+      <p class="price">Rs. 700</p>
+      <button onclick="addToCart('Beef Cheese Burger', 700)">Add to Cart</button>
+    </div>
+
+    <div class="card pizzas">
+      <h3>Chicken Tikka Pizza</h3>
+      <p>Medium smoky tikka pizza with extra cheese</p>
+      <p class="price">Rs. 1200</p>
+      <button onclick="addToCart('Chicken Tikka Pizza', 1200)">Add to Cart</button>
+    </div>
+
+    <div class="card pizzas">
+      <h3>Fajita Supreme Pizza</h3>
+      <p>Spicy fajita chicken, olives & capsicum</p>
+      <p class="price">Rs. 1350</p>
+      <button onclick="addToCart('Fajita Supreme Pizza', 1350)">Add to Cart</button>
+    </div>
+
+    <div class="card drinks">
+      <h3>Mint Margarita</h3>
+      <p>Fresh chilled mint and lemon drink</p>
+      <p class="price">Rs. 250</p>
+      <button onclick="addToCart('Mint Margarita', 250)">Add to Cart</button>
+    </div>
+  <div class="card drinks">
+  <h3>Fresh Lime Soda</h3>
+  <p>Chilled sparkling lime with black salt</p>
+  <p class="price">Rs. 180</p>
+  <button onclick="addToCart('Fresh Lime Soda', 180)">Add to Cart</button>
+</div>
+</div>
+
+  <!-- Shopping Cart Section -->
+  <div class="cart-box">
+    <h2>Your Cart (<span id="cart-count">0</span> items)</h2>
+    <ul id="cart-items"></ul>
+    <h3>Total Bill: Rs. <span id="total-bill">0</span></h3>
+    <button class="clear-btn" onclick="clearCart()">Clear Cart</button>
+    <hr style="margin: 20px 0;">
+<h3>Delivery Details</h3>
+<div class="checkout-form">
+  <input type="text" id="cust-name" placeholder="Apna Naam Likhein (e.g. Ali)">
+  <input type="text" id="cust-phone" placeholder="Phone Number (e.g. 0300-1234567)">
+  <input type="text" id="cust-address" placeholder="Delivery Address">
+  <button class="order-btn" onclick="placeOrder()">Place Order</button>
+</div>
+<p id="order-status" class="order-msg"></p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>sss
