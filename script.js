@@ -1,12 +1,13 @@
 let count = 0;
 let total = 0;
+let promoApplied = false; // false = promo nahi laga, true = laga hua hai
 
 function addToCart(itemName, price) {
   count = count + 1;
   total = total + price;
 
   document.getElementById("cart-count").innerText = count;
-  document.getElementById("total-bill").innerText = total;
+  updateBill();
 
   const list = document.getElementById("cart-items");
   const li = document.createElement("li");
