@@ -29,9 +29,12 @@ function filterMenu(category) {
 function clearCart() {
   count = 0;
   total = 0;
+  promoApplied = false;
   document.getElementById("cart-count").innerText = 0;
   document.getElementById("total-bill").innerText = 0;
   document.getElementById("cart-items").innerHTML = "";
+  document.getElementById("promo-code").value = "";
+  document.getElementById("discount-msg").innerText = "";
 }
 
 // Order confirm karne ka function
@@ -53,8 +56,20 @@ function placeOrder() {
     return;
   }
 
+  // Discount ke baad final bill aur random Order ID banayein
+  const finalPaid = document.getElementById("total-bill").innerText;
+  const orderId = "NZK-" + Math.floor(1000 + Math.random() * 9000);
+
   statusMsg.style.color = "#28a745";
-  statusMsg.innerText = "Shukriya " + name + "! Aap ka Rs. " + total + " ka order confirm ho gaya hai.";
+  statusMsg.innerText = "Shukriya " + name + "! Aap ka Rs. " + finalPaid + " ka order confirm ho gaya hai.";
+
+  // Live Order Receipt Card bharein aur screen par dikhayein
+  document.getElementById("rec-id").innerText = orderId;
+  document.getElementById("rec-name").innerText = name;
+  document.getElementById("rec-phone").innerText = phone;
+  document.getElementById("rec-address").innerText = address;
+  document.getElementById("rec-total").innerText = finalPaid;
+  document.getElementById("order-receipt").style.display = "block";
 
   // Order ke baad cart aur form reset karein
   clearCart();
@@ -62,6 +77,7 @@ function placeOrder() {
   document.getElementById("cust-phone").value = "";
   document.getElementById("cust-address").value = "";
 }
+
 function applyPromo() {
   const code = document.getElementById("promo-code").value.trim().toUpperCase();
   const msg = document.getElementById("discount-msg");

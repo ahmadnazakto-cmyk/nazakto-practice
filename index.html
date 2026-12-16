@@ -85,6 +85,16 @@
   <button class="order-btn" onclick="placeOrder()">Place Order</button>
 </div>
 <p id="order-status" class="order-msg"></p>
+<!-- Live Order Receipt Card -->
+  <div id="order-receipt" class="receipt-box" style="display: none;">
+    <h3>🧾 NAZAKTO Order Receipt</h3>
+    <p><strong>Order ID:</strong> <span id="rec-id"></span></p>
+    <p><strong>Customer:</strong> <span id="rec-name"></span></p>
+    <p><strong>Phone:</strong> <span id="rec-phone"></span></p>
+    <p><strong>Address:</strong> <span id="rec-address"></span></p>
+    <p><strong>Total Paid:</strong> Rs. <span id="rec-total"></span></p>
+    <p class="receipt-note">Shukriya! Aap ka order 30–40 minutes mein deliver ho jayega.</p>
+  </div>
   </div>
 
   <script src="script.js"></script>
