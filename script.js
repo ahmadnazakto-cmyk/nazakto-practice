@@ -62,3 +62,28 @@ function placeOrder() {
   document.getElementById("cust-phone").value = "";
   document.getElementById("cust-address").value = "";
 }
+function applyPromo() {
+  const code = document.getElementById("promo-code").value.trim().toUpperCase();
+  const msg = document.getElementById("discount-msg");
+
+  if (code === "NAZAKTO10") {
+    promoApplied = true;
+    msg.innerText = "10% Discount applied!";
+    msg.style.color = "green";
+    updateBill();
+  } else {
+    promoApplied = false;
+    msg.innerText = "Invalid promo code!";
+    msg.style.color = "red";
+    updateBill();
+  }
+}
+
+function updateBill() {
+  let discount = 0;
+  if (promoApplied) {
+    discount = total * 0.10;
+  }
+  const finalBill = total - discount;
+  document.getElementById("total-bill").innerText = finalBill;
+}
