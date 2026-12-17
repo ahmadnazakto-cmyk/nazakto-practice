@@ -12,6 +12,7 @@
     <h1>NAZAKTO Partner — Demo Restaurant</h1>
     <p>Fresh Food, Fast Delivery</p>
   </div>
+  <p class="demo-banner" role="note">Training demo — no real orders or payments</p>
 
   <!-- Category Buttons -->
   <div class="filters">
@@ -79,8 +80,11 @@
     <hr style="margin: 20px 0;">
 <h3>Delivery Details</h3>
 <div class="checkout-form">
+  <label for="cust-name">Name</label>
   <input type="text" id="cust-name" placeholder="Apna Naam Likhein (e.g. Ali)">
+  <label for="cust-phone">Phone</label>
   <input type="text" id="cust-phone" placeholder="Phone Number (e.g. 0300-1234567)">
+  <label for="cust-address">Address</label>
   <input type="text" id="cust-address" placeholder="Delivery Address">
   <button class="order-btn" onclick="placeOrder()">Place Order</button>
 </div>
@@ -92,8 +96,8 @@
     <p><strong>Customer:</strong> <span id="rec-name"></span></p>
     <p><strong>Phone:</strong> <span id="rec-phone"></span></p>
     <p><strong>Address:</strong> <span id="rec-address"></span></p>
-    <p><strong>Total Paid:</strong> Rs. <span id="rec-total"></span></p>
-    <p class="receipt-note">Shukriya! Aap ka order 30–40 minutes mein deliver ho jayega.</p>
+    <p><strong>Order Total:</strong> Rs. <span id="rec-total"></span></p>
+    <p class="receipt-note">Yeh receipt sirf training demo ke liye hai; koi real payment nahi hui.</p>
   </div>
   <section class="admin-orders-box" aria-labelledby="admin-orders-title">
     <h2 id="admin-orders-title">Admin / Kitchen Orders</h2>

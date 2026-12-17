@@ -3,13 +3,22 @@ let total = 0;
 let promoApplied = false; // false = promo nahi laga, true = laga hua hai
 const cartItems = [];
 const cartStorageKey = "cartItems";
+const promoStorageKey = "promoApplied";
 const restaurantOrders = [];
 const orderStatuses = ["Pending", "Preparing", "Delivered"];
 const ordersStorageKey = "restaurantOrders";
 
-// Cart ko browser storage mein save aur page load par restore karein.
+// Cart aur promo state ko browser storage mein save aur page load par restore karein.
 function saveCart() {
   localStorage.setItem(cartStorageKey, JSON.stringify(cartItems));
+}
+
+function savePromo() {
+  if (promoApplied) {
+    localStorage.setItem(promoStorageKey, "true");
+  } else {
+    localStorage.removeItem(promoStorageKey);
+  }
 }
 
 function loadCart() {
@@ -39,6 +48,18 @@ function loadCart() {
     } catch (error) {
       console.error("Could not restore cart from localStorage.", error);
     }
+  }
+
+  // Page reload par saved promo code aur uska message wapas dikhayein.
+  if (localStorage.getItem(promoStorageKey) === "true") {
+    promoApplied = true;
+    document.getElementById("promo-code").value = "NAZAKTO10";
+    const msg = document.getElementById("discount-msg");
+    msg.innerText = "10% Discount applied!";
+    msg.style.color = "green";
+  } else {
+    promoApplied = false;
+    localStorage.removeItem(promoStorageKey);
   }
 
   renderCart();
@@ -295,6 +316,7 @@ function clearCart() {
   count = 0;
   total = 0;
   promoApplied = false;
+  savePromo();
   document.getElementById("cart-count").innerText = 0;
   document.getElementById("total-bill").innerText = 0;
   document.getElementById("cart-items").innerHTML = "";
@@ -318,6 +340,13 @@ function placeOrder() {
   if (name === "" || phone === "" || address === "") {
     statusMsg.style.color = "#dc3545";
     statusMsg.innerText = "Meharbani karke naam, phone aur address mukammal likhein.";
+    return;
+  }
+
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (!/^\+?[0-9\s()-]+$/.test(phone) || phoneDigits.length < 10 || phoneDigits.length > 15) {
+    statusMsg.style.color = "#dc3545";
+    statusMsg.innerText = "Barah-e-karam valid phone number likhein (10 se 15 digits).";
     return;
   }
 
@@ -347,7 +376,7 @@ function placeOrder() {
   renderAdminOrders();
 
   statusMsg.style.color = "#28a745";
-  statusMsg.innerText = "Shukriya " + name + "! Aap ka Rs. " + finalPaid + " ka order confirm ho gaya hai.";
+  statusMsg.innerText = "Shukriya " + name + "! Yeh training demo hai; koi real order ya payment nahi hui.";
 
   // Live Order Receipt Card bharein aur screen par dikhayein
   document.getElementById("rec-id").innerText = orderId;
@@ -370,11 +399,13 @@ function applyPromo() {
 
   if (code === "NAZAKTO10") {
     promoApplied = true;
+    savePromo();
     msg.innerText = "10% Discount applied!";
     msg.style.color = "green";
     updateBill();
   } else {
     promoApplied = false;
+    savePromo();
     msg.innerText = "Invalid promo code!";
     msg.style.color = "red";
     updateBill();
