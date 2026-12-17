@@ -1,18 +1,281 @@
 let count = 0;
 let total = 0;
 let promoApplied = false; // false = promo nahi laga, true = laga hua hai
+const cartItems = [];
+const cartStorageKey = "cartItems";
+const restaurantOrders = [];
+const orderStatuses = ["Pending", "Preparing", "Delivered"];
+const ordersStorageKey = "restaurantOrders";
 
+// Cart ko browser storage mein save aur page load par restore karein.
+function saveCart() {
+  localStorage.setItem(cartStorageKey, JSON.stringify(cartItems));
+}
+
+function loadCart() {
+  const savedCart = localStorage.getItem(cartStorageKey);
+
+  if (savedCart) {
+    try {
+      const savedItems = JSON.parse(savedCart);
+      if (Array.isArray(savedItems)) {
+        savedItems.forEach(function(item) {
+          if (
+            item &&
+            typeof item.name === "string" &&
+            typeof item.price === "number" &&
+            Number.isFinite(item.price) &&
+            Number.isInteger(item.quantity) &&
+            item.quantity > 0
+          ) {
+            cartItems.push({
+              name: item.name,
+              price: item.price,
+              quantity: item.quantity
+            });
+          }
+        });
+      }
+    } catch (error) {
+      console.error("Could not restore cart from localStorage.", error);
+    }
+  }
+
+  renderCart();
+}
+
+// Kitchen orders ko save, restore aur display karein.
+function saveOrders() {
+  localStorage.setItem(ordersStorageKey, JSON.stringify(restaurantOrders));
+}
+
+function loadOrders() {
+  const savedOrders = localStorage.getItem(ordersStorageKey);
+
+  if (savedOrders) {
+    try {
+      const parsedOrders = JSON.parse(savedOrders);
+      if (Array.isArray(parsedOrders)) {
+        parsedOrders.forEach(function(order) {
+          if (
+            order &&
+            typeof order.orderId === "string" &&
+            typeof order.customerName === "string" &&
+            Array.isArray(order.items) &&
+            order.items.every(function(item) {
+              return item &&
+                typeof item.name === "string" &&
+                typeof item.price === "number" &&
+                Number.isFinite(item.price) &&
+                Number.isInteger(item.quantity) &&
+                item.quantity > 0;
+            }) &&
+            typeof order.totalBill === "number" &&
+            Number.isFinite(order.totalBill) &&
+            orderStatuses.includes(order.status)
+          ) {
+            restaurantOrders.push({
+              orderId: order.orderId,
+              customerName: order.customerName,
+              items: order.items.map(function(item) {
+                return {
+                  name: item.name,
+                  price: item.price,
+                  quantity: item.quantity
+                };
+              }),
+              totalBill: order.totalBill,
+              status: order.status
+            });
+          }
+        });
+      }
+    } catch (error) {
+      console.error("Could not restore restaurant orders from localStorage.", error);
+    }
+  }
+
+  renderAdminOrders();
+}
+
+function renderAdminOrders() {
+  const list = document.getElementById("admin-orders");
+  list.innerHTML = "";
+
+  if (restaurantOrders.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.innerText = "No orders yet.";
+    list.appendChild(emptyMessage);
+    return;
+  }
+
+  restaurantOrders.forEach(function(order) {
+    const orderCard = document.createElement("article");
+    orderCard.className = "admin-order";
+
+    const orderTitle = document.createElement("h3");
+    orderTitle.innerText = "Order " + order.orderId;
+
+    const customer = document.createElement("p");
+    customer.innerText = "Customer: " + order.customerName;
+
+    const items = document.createElement("p");
+    items.innerText = "Items: " + order.items.map(function(item) {
+      return item.name + " × " + item.quantity;
+    }).join(", ");
+
+    const bill = document.createElement("p");
+    bill.innerText = "Total: Rs. " + order.totalBill;
+
+    const status = document.createElement("p");
+    status.innerText = "Status: " + order.status;
+
+    const statusButton = document.createElement("button");
+    statusButton.type = "button";
+    statusButton.className = "status-btn";
+    statusButton.disabled = order.status === "Delivered";
+    statusButton.innerText = statusButton.disabled
+      ? "Delivered"
+      : "Mark as " + orderStatuses[orderStatuses.indexOf(order.status) + 1];
+    statusButton.setAttribute("aria-label", "Advance order " + order.orderId + " from " + order.status);
+    statusButton.addEventListener("click", function() {
+      updateOrderStatus(order.orderId);
+    });
+
+    orderCard.appendChild(orderTitle);
+    orderCard.appendChild(customer);
+    orderCard.appendChild(items);
+    orderCard.appendChild(bill);
+    orderCard.appendChild(status);
+    orderCard.appendChild(statusButton);
+    list.appendChild(orderCard);
+  });
+}
+
+function updateOrderStatus(orderId) {
+  const order = restaurantOrders.find(function(savedOrder) {
+    return savedOrder.orderId === orderId;
+  });
+
+  if (!order) {
+    return;
+  }
+
+  const statusIndex = orderStatuses.indexOf(order.status);
+  if (statusIndex < 0 || statusIndex >= orderStatuses.length - 1) {
+    return;
+  }
+
+  order.status = orderStatuses[statusIndex + 1];
+  saveOrders();
+  renderAdminOrders();
+}
+
+// Cart items ko quantity ke saath render aur update karein.
 function addToCart(itemName, price) {
-  count = count + 1;
-  total = total + price;
+  const existingItem = cartItems.find(function(item) {
+    return item.name === itemName;
+  });
+
+  if (existingItem) {
+    existingItem.quantity += 1;
+  } else {
+    cartItems.push({ name: itemName, price: price, quantity: 1 });
+  }
+
+  saveCart();
+  renderCart();
+}
+
+function changeQuantity(itemName, change) {
+  const item = cartItems.find(function(cartItem) {
+    return cartItem.name === itemName;
+  });
+
+  if (!item) {
+    return;
+  }
+
+  item.quantity += change;
+  if (item.quantity === 0) {
+    removeFromCart(itemName);
+    return;
+  }
+
+  saveCart();
+  renderCart();
+}
+
+function removeFromCart(itemName) {
+  const itemIndex = cartItems.findIndex(function(item) {
+    return item.name === itemName;
+  });
+
+  if (itemIndex !== -1) {
+    cartItems.splice(itemIndex, 1);
+    saveCart();
+    renderCart();
+  }
+}
+
+function renderCart() {
+  const list = document.getElementById("cart-items");
+  list.innerHTML = "";
+
+  count = 0;
+  total = 0;
+
+  cartItems.forEach(function(item) {
+    count += item.quantity;
+    total += item.price * item.quantity;
+
+    const li = document.createElement("li");
+    li.className = "cart-item";
+
+    const details = document.createElement("span");
+    details.className = "cart-item-details";
+    details.innerText = item.name + " — Rs. " + item.price + " × " + item.quantity;
+
+    const controls = document.createElement("div");
+    controls.className = "cart-item-controls";
+
+    const decreaseButton = document.createElement("button");
+    decreaseButton.type = "button";
+    decreaseButton.className = "quantity-btn";
+    decreaseButton.innerText = "-";
+    decreaseButton.setAttribute("aria-label", "Decrease " + item.name + " quantity");
+    decreaseButton.addEventListener("click", function() {
+      changeQuantity(item.name, -1);
+    });
+
+    const increaseButton = document.createElement("button");
+    increaseButton.type = "button";
+    increaseButton.className = "quantity-btn";
+    increaseButton.innerText = "+";
+    increaseButton.setAttribute("aria-label", "Increase " + item.name + " quantity");
+    increaseButton.addEventListener("click", function() {
+      changeQuantity(item.name, 1);
+    });
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "remove-btn";
+    removeButton.innerText = "Remove";
+    removeButton.setAttribute("aria-label", "Remove " + item.name + " from cart");
+    removeButton.addEventListener("click", function() {
+      removeFromCart(item.name);
+    });
+
+    controls.appendChild(decreaseButton);
+    controls.appendChild(increaseButton);
+    controls.appendChild(removeButton);
+    li.appendChild(details);
+    li.appendChild(controls);
+    list.appendChild(li);
+  });
 
   document.getElementById("cart-count").innerText = count;
   updateBill();
-
-  const list = document.getElementById("cart-items");
-  const li = document.createElement("li");
-  li.innerText = itemName + " — Rs. " + price;
-  list.appendChild(li);
 }
 
 function filterMenu(category) {
@@ -27,6 +290,8 @@ function filterMenu(category) {
 }
 
 function clearCart() {
+  cartItems.length = 0;
+  saveCart();
   count = 0;
   total = 0;
   promoApplied = false;
@@ -58,7 +323,28 @@ function placeOrder() {
 
   // Discount ke baad final bill aur random Order ID banayein
   const finalPaid = document.getElementById("total-bill").innerText;
-  const orderId = "NZK-" + Math.floor(1000 + Math.random() * 9000);
+  let orderId;
+  do {
+    orderId = "NZK-" + Math.floor(1000 + Math.random() * 9000);
+  } while (restaurantOrders.some(function(order) {
+    return order.orderId === orderId;
+  }));
+
+  restaurantOrders.push({
+    orderId: orderId,
+    customerName: name,
+    items: cartItems.map(function(item) {
+      return {
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity
+      };
+    }),
+    totalBill: Number(finalPaid),
+    status: orderStatuses[0]
+  });
+  saveOrders();
+  renderAdminOrders();
 
   statusMsg.style.color = "#28a745";
   statusMsg.innerText = "Shukriya " + name + "! Aap ka Rs. " + finalPaid + " ka order confirm ho gaya hai.";
@@ -103,3 +389,6 @@ function updateBill() {
   const finalBill = total - discount;
   document.getElementById("total-bill").innerText = finalBill;
 }
+
+loadCart();
+loadOrders();

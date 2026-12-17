@@ -69,6 +69,47 @@ body {
   box-shadow: 0 2px 8px rgba(0,0,0,0.12);
 }
 
+/* Cart item details and quantity controls */
+#cart-items {
+  padding: 0;
+  list-style: none;
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.cart-item-details {
+  flex: 1;
+}
+
+.cart-item-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cart-item-controls button {
+  border: none;
+  border-radius: 5px;
+  padding: 7px 10px;
+  color: white;
+  cursor: pointer;
+}
+
+.quantity-btn {
+  background: #007bff;
+}
+
+.remove-btn {
+  background: #dc3545;
+}
+
 .clear-btn {
   background: #dc3545;
   color: white;
@@ -125,4 +166,67 @@ body {
   margin-top: 10px;
   font-weight: bold;
   color: #166534;
+}
+
+.admin-orders-box {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #d1d5db;
+}
+
+.admin-orders-box h2 {
+  margin-top: 0;
+}
+
+.admin-order {
+  margin-top: 12px;
+  padding: 14px;
+  background: #f8fafc;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+
+.admin-order h3 {
+  margin-top: 0;
+}
+
+.admin-order p {
+  overflow-wrap: anywhere;
+}
+
+.status-btn {
+  padding: 9px 12px;
+  color: white;
+  background: #0f766e;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.status-btn:disabled {
+  background: #6b7280;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 12px;
+  }
+
+  .cart-box {
+    padding: 16px;
+  }
+
+  .cart-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cart-item-controls {
+    width: 100%;
+  }
+
+  .cart-item-controls button {
+    flex: 1;
+  }
 }
