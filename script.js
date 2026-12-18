@@ -5,7 +5,7 @@ const cartItems = [];
 const cartStorageKey = "cartItems";
 const promoStorageKey = "promoApplied";
 const restaurantOrders = [];
-const orderStatuses = ["Pending", "Preparing", "Delivered"];
+const orderStatuses = ["Pending", "Accepted", "Preparing", "Ready", "Completed"];
 const ordersStorageKey = "restaurantOrders";
 
 // Cart aur promo state ko browser storage mein save aur page load par restore karein.
@@ -78,6 +78,9 @@ function loadOrders() {
       const parsedOrders = JSON.parse(savedOrders);
       if (Array.isArray(parsedOrders)) {
         parsedOrders.forEach(function(order) {
+          const savedStatus = order && order.status === "Delivered"
+            ? "Completed"
+            : order && order.status;
           if (
             order &&
             typeof order.orderId === "string" &&
@@ -93,7 +96,7 @@ function loadOrders() {
             }) &&
             typeof order.totalBill === "number" &&
             Number.isFinite(order.totalBill) &&
-            orderStatuses.includes(order.status)
+            (orderStatuses.includes(savedStatus) || savedStatus === "Rejected")
           ) {
             restaurantOrders.push({
               orderId: order.orderId,
@@ -106,7 +109,7 @@ function loadOrders() {
                 };
               }),
               totalBill: order.totalBill,
-              status: order.status
+              status: savedStatus
             });
           }
         });
@@ -151,29 +154,47 @@ function renderAdminOrders() {
     const status = document.createElement("p");
     status.innerText = "Status: " + order.status;
 
-    const statusButton = document.createElement("button");
-    statusButton.type = "button";
-    statusButton.className = "status-btn";
-    statusButton.disabled = order.status === "Delivered";
-    statusButton.innerText = statusButton.disabled
-      ? "Delivered"
-      : "Mark as " + orderStatuses[orderStatuses.indexOf(order.status) + 1];
-    statusButton.setAttribute("aria-label", "Advance order " + order.orderId + " from " + order.status);
-    statusButton.addEventListener("click", function() {
-      updateOrderStatus(order.orderId);
-    });
+    const statusActions = document.createElement("div");
+    statusActions.className = "status-actions";
+
+    if (order.status === "Pending") {
+      const acceptButton = createStatusButton(order, "Accepted", "Accept Order");
+      const rejectButton = createStatusButton(order, "Rejected", "Reject Order");
+      statusActions.appendChild(acceptButton);
+      statusActions.appendChild(rejectButton);
+    } else {
+      const statusIndex = orderStatuses.indexOf(order.status);
+      const isTerminal = order.status === "Completed" || order.status === "Rejected";
+      const nextStatus = orderStatuses[statusIndex + 1];
+      const label = isTerminal ? order.status : "Mark as " + nextStatus;
+      const statusButton = createStatusButton(order, nextStatus, label);
+      statusButton.disabled = isTerminal;
+      statusActions.appendChild(statusButton);
+    }
 
     orderCard.appendChild(orderTitle);
     orderCard.appendChild(customer);
     orderCard.appendChild(items);
     orderCard.appendChild(bill);
     orderCard.appendChild(status);
-    orderCard.appendChild(statusButton);
+    orderCard.appendChild(statusActions);
     list.appendChild(orderCard);
   });
 }
 
-function updateOrderStatus(orderId) {
+function createStatusButton(order, nextStatus, label) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "status-btn";
+  button.innerText = label;
+  button.setAttribute("aria-label", label + " for order " + order.orderId);
+  button.addEventListener("click", function() {
+    updateOrderStatus(order.orderId, nextStatus);
+  });
+  return button;
+}
+
+function updateOrderStatus(orderId, nextStatus) {
   const order = restaurantOrders.find(function(savedOrder) {
     return savedOrder.orderId === orderId;
   });
@@ -182,15 +203,39 @@ function updateOrderStatus(orderId) {
     return;
   }
 
+  const isPendingDecision = order.status === "Pending" &&
+    (nextStatus === "Accepted" || nextStatus === "Rejected");
   const statusIndex = orderStatuses.indexOf(order.status);
-  if (statusIndex < 0 || statusIndex >= orderStatuses.length - 1) {
+  const isNextStatus = statusIndex >= 1 &&
+    orderStatuses[statusIndex + 1] === nextStatus;
+
+  if (!isPendingDecision && !isNextStatus) {
     return;
   }
 
-  order.status = orderStatuses[statusIndex + 1];
+  order.status = nextStatus;
   saveOrders();
   renderAdminOrders();
 }
+
+// Dono demo screens ko switch karein; orders ka data shared localStorage mein rehta hai.
+function setActiveView(viewId) {
+  document.querySelectorAll(".view-panel").forEach(function(panel) {
+    panel.hidden = panel.id !== viewId;
+  });
+
+  document.querySelectorAll(".view-switch-btn").forEach(function(button) {
+    const isActive = button.getAttribute("data-view") === viewId;
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+document.querySelectorAll(".view-switch-btn").forEach(function(button) {
+  button.addEventListener("click", function() {
+    setActiveView(button.getAttribute("data-view"));
+  });
+});
 
 // Cart items ko quantity ke saath render aur update karein.
 function addToCart(itemName, price) {

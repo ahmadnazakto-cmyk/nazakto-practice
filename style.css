@@ -24,6 +24,44 @@ body {
   font-weight: bold;
 }
 
+/* Customer aur kitchen view ke liye simple tab buttons */
+.view-switcher {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.view-switch-btn {
+  padding: 10px 16px;
+  color: #333;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.view-switch-btn.active {
+  color: white;
+  background: #333;
+}
+
+.view-panel[hidden] {
+  display: none;
+}
+
+/* Kitchen view ka demo-only warning */
+.kitchen-demo-label {
+  padding: 12px;
+  color: #7f1d1d;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: bold;
+}
+
 .filters {
   display: flex;
   gap: 10px;
@@ -216,6 +254,20 @@ body {
   border: none;
   border-radius: 5px;
   cursor: pointer;
+}
+
+.status-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-actions .status-btn {
+  flex: 1;
+}
+
+.status-actions .status-btn:nth-child(2) {
+  background: #dc3545;
 }
 
 .status-btn:disabled {

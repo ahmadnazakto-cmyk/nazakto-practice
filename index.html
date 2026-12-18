@@ -14,6 +14,13 @@
   </div>
   <p class="demo-banner" role="note">Training demo — no real orders or payments</p>
 
+  <!-- Customer aur kitchen screens ke darmiyan switch karein -->
+  <nav class="view-switcher" aria-label="Choose a demo view">
+    <button type="button" class="view-switch-btn active" data-view="customer-view" aria-pressed="true">Customer View</button>
+    <button type="button" class="view-switch-btn" data-view="kitchen-view" aria-pressed="false">Simulated Kitchen View</button>
+  </nav>
+
+  <main id="customer-view" class="view-panel">
   <!-- Category Buttons -->
   <div class="filters">
     <button onclick="filterMenu('all')">All</button>
@@ -99,11 +106,16 @@
     <p><strong>Order Total:</strong> Rs. <span id="rec-total"></span></p>
     <p class="receipt-note">Yeh receipt sirf training demo ke liye hai; koi real payment nahi hui.</p>
   </div>
+  </div>
+
+  <!-- Simulated kitchen orders; yeh customer storefront se alag view hai -->
+  <section id="kitchen-view" class="view-panel kitchen-view" aria-labelledby="admin-orders-title" hidden>
+    <p class="kitchen-demo-label">Simulated Kitchen View — Local browser demo only (not a real authenticated backend)</p>
   <section class="admin-orders-box" aria-labelledby="admin-orders-title">
     <h2 id="admin-orders-title">Admin / Kitchen Orders</h2>
     <div id="admin-orders" aria-live="polite"></div>
   </section>
-  </div>
+  </section>
 
   <script src="script.js"></script>
 </body>
