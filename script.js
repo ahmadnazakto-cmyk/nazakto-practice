@@ -250,6 +250,18 @@ function updateOrderStatus(orderId, nextStatus) {
   renderAdminOrders();
 }
 
+// Sirf Completed orders ko list aur localStorage dono se hatayein.
+function clearCompletedOrders() {
+  for (let index = restaurantOrders.length - 1; index >= 0; index -= 1) {
+    if (restaurantOrders[index].status === "Completed") {
+      restaurantOrders.splice(index, 1);
+    }
+  }
+
+  saveOrders();
+  renderAdminOrders();
+}
+
 // Dono demo screens ko switch karein; orders ka data shared localStorage mein rehta hai.
 function setActiveView(viewId) {
   document.querySelectorAll(".view-panel").forEach(function(panel) {
@@ -268,6 +280,8 @@ document.querySelectorAll(".view-switch-btn").forEach(function(button) {
     setActiveView(button.getAttribute("data-view"));
   });
 });
+
+document.getElementById("clear-completed-orders").addEventListener("click", clearCompletedOrders);
 
 // Cart items ko quantity ke saath render aur update karein.
 function addToCart(productId) {

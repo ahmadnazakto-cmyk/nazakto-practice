@@ -300,6 +300,17 @@ input:focus-visible {
   margin-top: 0;
 }
 
+.clear-completed-btn {
+  min-height: 36px;
+  margin-bottom: 8px;
+  padding: 7px 10px;
+  color: white;
+  background: #dc3545;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
 .admin-order {
   margin-top: 12px;
   padding: 14px;
