@@ -261,6 +261,11 @@ input:focus-visible {
   font-weight: bold;
 }
 
+.order-btn:disabled {
+  background: #6b7280;
+  cursor: not-allowed;
+}
+
 .order-msg {
   margin-top: 15px;
   font-weight: bold;

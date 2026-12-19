@@ -46,23 +46,29 @@ function loadCart() {
   const savedCart = localStorage.getItem(cartStorageKey);
 
   if (savedCart) {
+    let savedItems;
     try {
-      const savedItems = JSON.parse(savedCart);
-      if (Array.isArray(savedItems)) {
-        savedItems.forEach(function(item) {
-          const productId = getSavedProductId(item);
-          if (productId && Number.isInteger(item.quantity) && item.quantity > 0) {
-            cartItems.push({
-              productId: productId,
-              name: menuProducts[productId].name,
-              price: menuProducts[productId].price,
-              quantity: item.quantity
-            });
-          }
-        });
-      }
+      savedItems = JSON.parse(savedCart);
     } catch (error) {
       console.error("Could not restore cart from localStorage.", error);
+      localStorage.removeItem(cartStorageKey);
+    }
+
+    if (Array.isArray(savedItems)) {
+      savedItems.forEach(function(item) {
+        const productId = getSavedProductId(item);
+        if (productId && Number.isInteger(item.quantity) && item.quantity > 0) {
+          cartItems.push({
+            productId: productId,
+            name: menuProducts[productId].name,
+            price: menuProducts[productId].price,
+            quantity: item.quantity
+          });
+        }
+      });
+    } else if (savedItems !== undefined) {
+      console.error("Could not restore cart from localStorage: expected an array.");
+      localStorage.removeItem(cartStorageKey);
     }
   }
 
@@ -91,51 +97,57 @@ function loadOrders() {
   const savedOrders = localStorage.getItem(ordersStorageKey);
 
   if (savedOrders) {
+    let parsedOrders;
     try {
-      const parsedOrders = JSON.parse(savedOrders);
-      if (Array.isArray(parsedOrders)) {
-        parsedOrders.forEach(function(order) {
-          const savedStatus = order && order.status === "Delivered"
-            ? "Completed"
-            : order && order.status;
-          if (
-            order &&
-            typeof order.orderId === "string" &&
-            typeof order.customerName === "string" &&
-            Array.isArray(order.items) &&
-            order.items.every(function(item) {
-              const productId = getSavedProductId(item);
-              return item &&
-                productId &&
-                typeof item.name === "string" &&
-                typeof item.price === "number" &&
-                Number.isFinite(item.price) &&
-                Number.isInteger(item.quantity) &&
-                item.quantity > 0;
-            }) &&
-            typeof order.totalBill === "number" &&
-            Number.isFinite(order.totalBill) &&
-            (orderStatuses.includes(savedStatus) || savedStatus === "Rejected")
-          ) {
-            restaurantOrders.push({
-              orderId: order.orderId,
-              customerName: order.customerName,
-              items: order.items.map(function(item) {
-                return {
-                  productId: getSavedProductId(item),
-                  name: item.name,
-                  price: item.price,
-                  quantity: item.quantity
-                };
-              }),
-              totalBill: order.totalBill,
-              status: savedStatus
-            });
-          }
-        });
-      }
+      parsedOrders = JSON.parse(savedOrders);
     } catch (error) {
       console.error("Could not restore restaurant orders from localStorage.", error);
+      localStorage.removeItem(ordersStorageKey);
+    }
+
+    if (Array.isArray(parsedOrders)) {
+      parsedOrders.forEach(function(order) {
+        const savedStatus = order && order.status === "Delivered"
+          ? "Completed"
+          : order && order.status;
+        if (
+          order &&
+          typeof order.orderId === "string" &&
+          typeof order.customerName === "string" &&
+          Array.isArray(order.items) &&
+          order.items.every(function(item) {
+            const productId = getSavedProductId(item);
+            return item &&
+              productId &&
+              typeof item.name === "string" &&
+              typeof item.price === "number" &&
+              Number.isFinite(item.price) &&
+              Number.isInteger(item.quantity) &&
+              item.quantity > 0;
+          }) &&
+          typeof order.totalBill === "number" &&
+          Number.isFinite(order.totalBill) &&
+          (orderStatuses.includes(savedStatus) || savedStatus === "Rejected")
+        ) {
+          restaurantOrders.push({
+            orderId: order.orderId,
+            customerName: order.customerName,
+            items: order.items.map(function(item) {
+              return {
+                productId: getSavedProductId(item),
+                name: item.name,
+                price: item.price,
+                quantity: item.quantity
+              };
+            }),
+            totalBill: order.totalBill,
+            status: savedStatus
+          });
+        }
+      });
+    } else if (parsedOrders !== undefined) {
+      console.error("Could not restore restaurant orders from localStorage: expected an array.");
+      localStorage.removeItem(ordersStorageKey);
     }
   }
 
@@ -372,6 +384,7 @@ function renderCart() {
   });
 
   document.getElementById("cart-count").innerText = count;
+  document.querySelector(".order-btn").disabled = count === 0;
   updateBill();
 }
 
@@ -410,6 +423,7 @@ function clearCart() {
   document.getElementById("cart-items").innerHTML = "";
   document.getElementById("promo-code").value = "";
   document.getElementById("discount-msg").innerText = "";
+  document.querySelector(".order-btn").disabled = true;
 }
 
 // Order confirm karne ka function
@@ -497,7 +511,7 @@ function applyPromo() {
     savePromo();
     msg.innerText = "Invalid promo code!";
     msg.style.color = "red";
-    updateBill();
+    updateBilkksl();
   }
 }
 
