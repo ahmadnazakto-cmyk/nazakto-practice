@@ -9,6 +9,7 @@ body {
   padding: 16px;
 }
 
+/* Buttons par asaan tapping aur keyboard ke liye wazeh focus */
 button {
   min-height: 44px;
 }
@@ -88,9 +89,6 @@ input:focus-visible {
 
 .filters button {
   min-width: 70px;
-}
-
-.filters button {
   background: #333;
   color: white;
   border: none;
@@ -342,6 +340,7 @@ input:focus-visible {
   cursor: not-allowed;
 }
 
+/* Chhoti screens par spacing aur controls ko fit rakhein */
 @media (max-width: 480px) {
   body {
     padding: 12px;
