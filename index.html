@@ -16,62 +16,69 @@
 
   <!-- Customer aur kitchen screens ke darmiyan switch karein -->
   <nav class="view-switcher" aria-label="Choose a demo view">
-    <button type="button" class="view-switch-btn active" data-view="customer-view" aria-pressed="true">Customer View</button>
-    <button type="button" class="view-switch-btn" data-view="kitchen-view" aria-pressed="false">Simulated Kitchen View</button>
+    <button type="button" class="view-switch-btn active" data-view="customer-view" aria-label="Show customer view" aria-pressed="true">Customer View</button>
+    <button type="button" class="view-switch-btn" data-view="kitchen-view" aria-label="Show simulated kitchen view" aria-pressed="false">Simulated Kitchen View</button>
   </nav>
 
   <main id="customer-view" class="view-panel">
   <!-- Category Buttons -->
   <div class="filters">
-    <button onclick="filterMenu('all')">All</button>
-    <button onclick="filterMenu('burgers')">Burgers</button>
-    <button onclick="filterMenu('pizzas')">Pizzas</button>
-    <button onclick="filterMenu('drinks')">Drinks</button>
+    <button aria-label="Show all menu items" onclick="filterMenu('all')">All</button>
+    <button aria-label="Show burgers" onclick="filterMenu('burgers')">Burgers</button>
+    <button aria-label="Show pizzas" onclick="filterMenu('pizzas')">Pizzas</button>
+    <button aria-label="Show drinks" onclick="filterMenu('drinks')">Drinks</button>
   </div>
 
   <!-- Menu Items -->
   <div class="menu">
-    <div class="card burgers">
+    <div class="card burgers" data-product-id="burger-zinger">
+      <div class="card-image"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Zinger burger with a crispy chicken fillet, lettuce, and sauce"></div>
       <h3>Zinger Burger</h3>
       <p>Crispy chicken fillet with special sauce</p>
       <p class="price">Rs. 550</p>
-      <button onclick="addToCart('Zinger Burger', 550)">Add to Cart</button>
+      <button aria-label="Add Zinger Burger to cart" onclick="addToCart('burger-zinger')">Add to Cart</button>
     </div>
 
-    <div class="card burgers">
+    <div class="card burgers" data-product-id="burger-beef-cheese">
+      <div class="card-image"><img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Beef cheeseburger topped with melted cheese and fresh vegetables"></div>
       <h3>Beef Cheese Burger</h3>
       <p>Juicy beef patty with melted cheddar</p>
       <p class="price">Rs. 700</p>
-      <button onclick="addToCart('Beef Cheese Burger', 700)">Add to Cart</button>
+      <button aria-label="Add Beef Cheese Burger to cart" onclick="addToCart('burger-beef-cheese')">Add to Cart</button>
     </div>
 
-    <div class="card pizzas">
+    <div class="card pizzas" data-product-id="pizza-chicken-tikka">
+      <div class="card-image"><img src="https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Chicken tikka pizza topped with cheese and herbs"></div>
       <h3>Chicken Tikka Pizza</h3>
       <p>Medium smoky tikka pizza with extra cheese</p>
       <p class="price">Rs. 1200</p>
-      <button onclick="addToCart('Chicken Tikka Pizza', 1200)">Add to Cart</button>
+      <button aria-label="Add Chicken Tikka Pizza to cart" onclick="addToCart('pizza-chicken-tikka')">Add to Cart</button>
     </div>
 
-    <div class="card pizzas">
+    <div class="card pizzas" data-product-id="pizza-fajita-supreme">
+      <div class="card-image"><img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Fajita-style pizza with chicken, olives, capsicum, and cheese"></div>
       <h3>Fajita Supreme Pizza</h3>
       <p>Spicy fajita chicken, olives & capsicum</p>
       <p class="price">Rs. 1350</p>
-      <button onclick="addToCart('Fajita Supreme Pizza', 1350)">Add to Cart</button>
+      <button aria-label="Add Fajita Supreme Pizza to cart" onclick="addToCart('pizza-fajita-supreme')">Add to Cart</button>
     </div>
 
-    <div class="card drinks">
+    <div class="card drinks" data-product-id="drink-mint-margarita">
+      <div class="card-image"><img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Chilled mint and lemon drink served over ice"></div>
       <h3>Mint Margarita</h3>
       <p>Fresh chilled mint and lemon drink</p>
       <p class="price">Rs. 250</p>
-      <button onclick="addToCart('Mint Margarita', 250)">Add to Cart</button>
+      <button aria-label="Add Mint Margarita to cart" onclick="addToCart('drink-mint-margarita')">Add to Cart</button>
     </div>
-  <div class="card drinks">
-  <h3>Fresh Lime Soda</h3>
-  <p>Chilled sparkling lime with black salt</p>
-  <p class="price">Rs. 180</p>
-  <button onclick="addToCart('Fresh Lime Soda', 180)">Add to Cart</button>
-</div>
-</div>
+
+    <div class="card drinks" data-product-id="drink-fresh-lime-soda">
+      <div class="card-image"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Sparkling lime soda served cold with citrus and ice"></div>
+      <h3>Fresh Lime Soda</h3>
+      <p>Chilled sparkling lime with black salt</p>
+      <p class="price">Rs. 180</p>
+      <button aria-label="Add Fresh Lime Soda to cart" onclick="addToCart('drink-fresh-lime-soda')">Add to Cart</button>
+    </div>
+  </div>
 
   <!-- Shopping Cart Section -->
   <div class="cart-box">
@@ -79,11 +86,11 @@
     <ul id="cart-items"></ul>
     <h3>Total Bill: Rs. <span id="total-bill">0</span></h3>
     <div class="promo-box">
-  <input type="text" id="promo-code" placeholder="Promo code (e.g. NAZAKTO10)">
-  <button type="button" onclick="applyPromo()">Apply</button>
+      <input type="text" id="promo-code" aria-label="Promo code" placeholder="Promo code (e.g. NAZAKTO10)">
+      <button type="button" aria-label="Apply promo code" onclick="applyPromo()">Apply</button>
 </div>
 <p id="discount-msg"></p>
-    <button class="clear-btn" onclick="clearCart()">Clear Cart</button>
+        <button class="clear-btn" aria-label="Clear cart" onclick="clearCart()">Clear Cart</button>
     <hr style="margin: 20px 0;">
 <h3>Delivery Details</h3>
 <div class="checkout-form">
@@ -93,7 +100,7 @@
   <input type="text" id="cust-phone" placeholder="Phone Number (e.g. 0300-1234567)">
   <label for="cust-address">Address</label>
   <input type="text" id="cust-address" placeholder="Delivery Address">
-  <button class="order-btn" onclick="placeOrder()">Place Order</button>
+  <button class="order-btn" aria-label="Place order" onclick="placeOrder()">Place Order</button>
 </div>
 <p id="order-status" class="order-msg"></p>
 <!-- Live Order Receipt Card -->

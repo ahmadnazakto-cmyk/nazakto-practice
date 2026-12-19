@@ -4,6 +4,14 @@ let promoApplied = false; // false = promo nahi laga, true = laga hua hai
 const cartItems = [];
 const cartStorageKey = "cartItems";
 const promoStorageKey = "promoApplied";
+const menuProducts = {
+  "burger-zinger": { name: "Zinger Burger", price: 550 },
+  "burger-beef-cheese": { name: "Beef Cheese Burger", price: 700 },
+  "pizza-chicken-tikka": { name: "Chicken Tikka Pizza", price: 1200 },
+  "pizza-fajita-supreme": { name: "Fajita Supreme Pizza", price: 1350 },
+  "drink-mint-margarita": { name: "Mint Margarita", price: 250 },
+  "drink-fresh-lime-soda": { name: "Fresh Lime Soda", price: 180 }
+};
 const restaurantOrders = [];
 const orderStatuses = ["Pending", "Accepted", "Preparing", "Ready", "Completed"];
 const ordersStorageKey = "restaurantOrders";
@@ -21,6 +29,19 @@ function savePromo() {
   }
 }
 
+function getProductIdByName(name) {
+  return Object.keys(menuProducts).find(function(productId) {
+    return menuProducts[productId].name === name;
+  });
+}
+
+function getSavedProductId(item) {
+  if (item && typeof item.productId === "string" && menuProducts[item.productId]) {
+    return item.productId;
+  }
+  return item && typeof item.name === "string" ? getProductIdByName(item.name) : undefined;
+}
+
 function loadCart() {
   const savedCart = localStorage.getItem(cartStorageKey);
 
@@ -29,17 +50,12 @@ function loadCart() {
       const savedItems = JSON.parse(savedCart);
       if (Array.isArray(savedItems)) {
         savedItems.forEach(function(item) {
-          if (
-            item &&
-            typeof item.name === "string" &&
-            typeof item.price === "number" &&
-            Number.isFinite(item.price) &&
-            Number.isInteger(item.quantity) &&
-            item.quantity > 0
-          ) {
+          const productId = getSavedProductId(item);
+          if (productId && Number.isInteger(item.quantity) && item.quantity > 0) {
             cartItems.push({
-              name: item.name,
-              price: item.price,
+              productId: productId,
+              name: menuProducts[productId].name,
+              price: menuProducts[productId].price,
               quantity: item.quantity
             });
           }
@@ -62,6 +78,7 @@ function loadCart() {
     localStorage.removeItem(promoStorageKey);
   }
 
+  saveCart();
   renderCart();
 }
 
@@ -87,7 +104,9 @@ function loadOrders() {
             typeof order.customerName === "string" &&
             Array.isArray(order.items) &&
             order.items.every(function(item) {
+              const productId = getSavedProductId(item);
               return item &&
+                productId &&
                 typeof item.name === "string" &&
                 typeof item.price === "number" &&
                 Number.isFinite(item.price) &&
@@ -103,6 +122,7 @@ function loadOrders() {
               customerName: order.customerName,
               items: order.items.map(function(item) {
                 return {
+                  productId: getSavedProductId(item),
                   name: item.name,
                   price: item.price,
                   quantity: item.quantity
@@ -238,24 +258,35 @@ document.querySelectorAll(".view-switch-btn").forEach(function(button) {
 });
 
 // Cart items ko quantity ke saath render aur update karein.
-function addToCart(itemName, price) {
+function addToCart(productId) {
+  const product = menuProducts[productId];
+  if (!product) {
+    console.error("Could not add an unknown menu product to the cart:", productId);
+    return;
+  }
+
   const existingItem = cartItems.find(function(item) {
-    return item.name === itemName;
+    return item.productId === productId;
   });
 
   if (existingItem) {
     existingItem.quantity += 1;
   } else {
-    cartItems.push({ name: itemName, price: price, quantity: 1 });
+    cartItems.push({
+      productId: productId,
+      name: product.name,
+      price: product.price,
+      quantity: 1
+    });
   }
 
   saveCart();
   renderCart();
 }
 
-function changeQuantity(itemName, change) {
+function changeQuantity(productId, change) {
   const item = cartItems.find(function(cartItem) {
-    return cartItem.name === itemName;
+    return cartItem.productId === productId;
   });
 
   if (!item) {
@@ -264,7 +295,7 @@ function changeQuantity(itemName, change) {
 
   item.quantity += change;
   if (item.quantity === 0) {
-    removeFromCart(itemName);
+    removeFromCart(productId);
     return;
   }
 
@@ -272,9 +303,9 @@ function changeQuantity(itemName, change) {
   renderCart();
 }
 
-function removeFromCart(itemName) {
+function removeFromCart(productId) {
   const itemIndex = cartItems.findIndex(function(item) {
-    return item.name === itemName;
+    return item.productId === productId;
   });
 
   if (itemIndex !== -1) {
@@ -311,7 +342,7 @@ function renderCart() {
     decreaseButton.innerText = "-";
     decreaseButton.setAttribute("aria-label", "Decrease " + item.name + " quantity");
     decreaseButton.addEventListener("click", function() {
-      changeQuantity(item.name, -1);
+      changeQuantity(item.productId, -1);
     });
 
     const increaseButton = document.createElement("button");
@@ -320,7 +351,7 @@ function renderCart() {
     increaseButton.innerText = "+";
     increaseButton.setAttribute("aria-label", "Increase " + item.name + " quantity");
     increaseButton.addEventListener("click", function() {
-      changeQuantity(item.name, 1);
+      changeQuantity(item.productId, 1);
     });
 
     const removeButton = document.createElement("button");
@@ -329,7 +360,7 @@ function renderCart() {
     removeButton.innerText = "Remove";
     removeButton.setAttribute("aria-label", "Remove " + item.name + " from cart");
     removeButton.addEventListener("click", function() {
-      removeFromCart(item.name);
+      removeFromCart(item.productId);
     });
 
     controls.appendChild(decreaseButton);
@@ -354,6 +385,18 @@ function filterMenu(category) {
     }
   });
 }
+
+// Broken photo par fallback background ko show karein.
+document.querySelectorAll(".card-image img").forEach(function(image) {
+  function showImageFallback() {
+    image.parentElement.classList.add("image-fallback");
+  }
+
+  image.addEventListener("error", showImageFallback);
+  if (image.complete && image.naturalWidth === 0) {
+    showImageFallback();
+  }
+});
 
 function clearCart() {
   cartItems.length = 0;
@@ -409,6 +452,7 @@ function placeOrder() {
     customerName: name,
     items: cartItems.map(function(item) {
       return {
+        productId: item.productId,
         name: item.name,
         price: item.price,
         quantity: item.quantity
