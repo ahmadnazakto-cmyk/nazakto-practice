@@ -21,6 +21,12 @@
   </nav>
 
   <main id="customer-view" class="view-panel">
+  <!-- Menu ko naam aur category ke zariye search/filter karein -->
+  <div class="menu-controls">
+    <label for="menu-search">Search menu</label>
+    <input type="search" id="menu-search" placeholder="Search menu items...">
+  </div>
+
   <!-- Category Buttons -->
   <div class="filters">
     <button aria-label="Show all menu items" onclick="filterMenu('all')">All</button>
@@ -29,56 +35,9 @@
     <button aria-label="Show drinks" onclick="filterMenu('drinks')">Drinks</button>
   </div>
 
-  <!-- Menu Items -->
-  <div class="menu">
-    <div class="card burgers" data-product-id="burger-zinger">
-      <div class="card-image"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Zinger burger with a crispy chicken fillet, lettuce, and sauce"></div>
-      <h3>Zinger Burger</h3>
-      <p>Crispy chicken fillet with special sauce</p>
-      <p class="price">Rs. 550</p>
-      <button aria-label="Add Zinger Burger to cart" onclick="addToCart('burger-zinger')">Add to Cart</button>
-    </div>
-
-    <div class="card burgers" data-product-id="burger-beef-cheese">
-      <div class="card-image"><img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Beef cheeseburger topped with melted cheese and fresh vegetables"></div>
-      <h3>Beef Cheese Burger</h3>
-      <p>Juicy beef patty with melted cheddar</p>
-      <p class="price">Rs. 700</p>
-      <button aria-label="Add Beef Cheese Burger to cart" onclick="addToCart('burger-beef-cheese')">Add to Cart</button>
-    </div>
-
-    <div class="card pizzas" data-product-id="pizza-chicken-tikka">
-      <div class="card-image"><img src="https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Chicken tikka pizza topped with cheese and herbs"></div>
-      <h3>Chicken Tikka Pizza</h3>
-      <p>Medium smoky tikka pizza with extra cheese</p>
-      <p class="price">Rs. 1200</p>
-      <button aria-label="Add Chicken Tikka Pizza to cart" onclick="addToCart('pizza-chicken-tikka')">Add to Cart</button>
-    </div>
-
-    <div class="card pizzas" data-product-id="pizza-fajita-supreme">
-      <div class="card-image"><img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Fajita-style pizza with chicken, olives, capsicum, and cheese"></div>
-      <h3>Fajita Supreme Pizza</h3>
-      <p>Spicy fajita chicken, olives & capsicum</p>
-      <p class="price">Rs. 1350</p>
-      <button aria-label="Add Fajita Supreme Pizza to cart" onclick="addToCart('pizza-fajita-supreme')">Add to Cart</button>
-    </div>
-
-    <div class="card drinks" data-product-id="drink-mint-margarita">
-      <div class="card-image"><img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Chilled mint and lemon drink served over ice"></div>
-      <h3>Mint Margarita</h3>
-      <p>Fresh chilled mint and lemon drink</p>
-      <p class="price">Rs. 250</p>
-      <button aria-label="Add Mint Margarita to cart" onclick="addToCart('drink-mint-margarita')">Add to Cart</button>
-    </div>
-
-    <div class="card drinks" data-product-id="drink-fresh-lime-soda">
-      <div class="card-image"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Sparkling lime soda served cold with citrus and ice"></div>
-      <h3>Fresh Lime Soda</h3>
-      <p>Chilled sparkling lime with black salt</p>
-      <p class="price">Rs. 180</p>
-      <button aria-label="Add Fresh Lime Soda to cart" onclick="addToCart('drink-fresh-lime-soda')">Add to Cart</button>
-    </div>
-  </div>
+  <!-- Menu cards menu.json se JavaScript ke zariye load honge -->
+  <p id="menu-status" class="menu-status" role="status" aria-live="polite">Loading menu...</p>
+  <div class="menu" id="menu-items"></div>
 
   <!-- Shopping Cart Section -->
   <div class="cart-box">
@@ -127,5 +86,3 @@
   </section>
 
   <script type="module" src="script.js"></script>
-</body>
-</html>

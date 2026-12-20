@@ -79,6 +79,41 @@ input:focus-visible {
   font-weight: bold;
 }
 
+.menu-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 520px;
+  margin: 20px auto 0;
+}
+
+.menu-controls label {
+  font-weight: bold;
+}
+
+#menu-search {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+.menu-status {
+  min-height: 24px;
+  margin: 0 0 12px;
+  color: #4b5563;
+  text-align: center;
+}
+
+.menu-status.menu-error {
+  color: #b91c1c;
+  font-weight: bold;
+}
+
 .filters {
   display: flex;
   gap: 10px;

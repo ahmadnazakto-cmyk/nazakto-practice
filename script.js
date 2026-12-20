@@ -1,17 +1,11 @@
-import { loadCart, loadOrders, loadPromo, saveCart, saveOrders, savePromo } from "./storage.js";
+import { loadCart, loadPromo, saveCart, saveOrders, savePromo } from "./storage.js";
 
 let count = 0;
 let total = 0;
 let promoApplied = false; // false = promo nahi laga, true = laga hua hai
 const cartItems = [];
-const menuProducts = {
-  "burger-zinger": { name: "Zinger Burger", price: 550 },
-  "burger-beef-cheese": { name: "Beef Cheese Burger", price: 700 },
-  "pizza-chicken-tikka": { name: "Chicken Tikka Pizza", price: 1200 },
-  "pizza-fajita-supreme": { name: "Fajita Supreme Pizza", price: 1350 },
-  "drink-mint-margarita": { name: "Mint Margarita", price: 250 },
-  "drink-fresh-lime-soda": { name: "Fresh Lime Soda", price: 180 }
-};
+const menuProducts = {};
+let activeCategory = "all";
 const restaurantOrders = [];
 const orderStatuses = ["Pending", "Accepted", "Preparing", "Ready", "Completed"];
 
@@ -263,28 +257,143 @@ function renderCart() {
   updateBill();
 }
 
-function filterMenu(category) {
-  const cards = document.querySelectorAll(".card");
-  cards.forEach(function(card) {
-    if (category === "all" || card.classList.contains(category)) {
-      card.style.display = "block";
-    } else {
-      card.style.display = "none";
-    }
+// Menu data se cards banayein aur search/category dono filters lagayein.
+function renderMenu(products) {
+  const menu = document.getElementById("menu-items");
+  menu.innerHTML = "";
+
+  products.forEach(function(product) {
+    const card = document.createElement("article");
+    card.className = "card " + product.category;
+    card.dataset.productId = product.id;
+    card.dataset.category = product.category;
+    card.dataset.searchText = product.name + " " + product.description;
+
+    const imageBox = document.createElement("div");
+    imageBox.className = "card-image";
+
+    const image = document.createElement("img");
+    image.alt = product.imageAlt;
+    image.addEventListener("error", function() {
+      imageBox.classList.add("image-fallback");
+    });
+    image.src = product.image;
+    imageBox.appendChild(image);
+
+    const title = document.createElement("h3");
+    title.innerText = product.name;
+
+    const description = document.createElement("p");
+    description.innerText = product.description;
+
+    const price = document.createElement("p");
+    price.className = "price";
+    price.innerText = "Rs. " + product.price;
+
+    const addButton = document.createElement("button");
+    addButton.type = "button";
+    addButton.innerText = "Add to Cart";
+    addButton.setAttribute("aria-label", "Add " + product.name + " to cart");
+    addButton.addEventListener("click", function() {
+      addToCart(product.id);
+    });
+
+    card.appendChild(imageBox);
+    card.appendChild(title);
+    card.appendChild(description);
+    card.appendChild(price);
+    card.appendChild(addButton);
+    menu.appendChild(card);
   });
+
+  filterMenu(activeCategory);
 }
 
-// Broken photo par fallback background ko show karein.
-document.querySelectorAll(".card-image img").forEach(function(image) {
-  function showImageFallback() {
-    image.parentElement.classList.add("image-fallback");
+function filterMenu(category) {
+  activeCategory = category;
+  applyMenuFilters();
+}
+
+function applyMenuFilters() {
+  const searchTerm = document.getElementById("menu-search").value.trim().toLowerCase();
+  const cards = document.querySelectorAll(".card");
+  if (cards.length === 0) {
+    return;
   }
 
-  image.addEventListener("error", showImageFallback);
-  if (image.complete && image.naturalWidth === 0) {
-    showImageFallback();
+  let visibleCount = 0;
+
+  cards.forEach(function(card) {
+    const matchesCategory = activeCategory === "all" ||
+      card.dataset.category === activeCategory;
+    const matchesSearch = card.dataset.searchText.toLowerCase().includes(searchTerm);
+    const isVisible = matchesCategory && matchesSearch;
+    card.style.display = isVisible ? "block" : "none";
+    if (isVisible) {
+      visibleCount += 1;
+    }
+  });
+
+  document.getElementById("menu-status").innerText = visibleCount === 0
+    ? "No menu items match these filters."
+    : "";
+}
+
+async function loadMenu() {
+  const status = document.getElementById("menu-status");
+  status.innerText = "Loading menu...";
+
+  try {
+    const response = await fetch('./menu.json');
+    if (!response.ok) {
+      throw new Error("Menu request failed with status " + response.status);
+    }
+
+    const products = await response.json();
+    const validProducts = Array.isArray(products) && products.every(function(product) {
+      return product &&
+        typeof product.id === "string" &&
+        typeof product.name === "string" &&
+        ["burgers", "pizzas", "drinks"].includes(product.category) &&
+        typeof product.description === "string" &&
+        typeof product.price === "number" &&
+        Number.isFinite(product.price) &&
+        typeof product.image === "string" &&
+        typeof product.imageAlt === "string";
+    });
+
+    if (!validProducts || products.length === 0) {
+      throw new Error("Menu data is missing or invalid.");
+    }
+
+    products.forEach(function(product) {
+      if (menuProducts[product.id]) {
+        throw new Error("Menu data has a duplicate product ID: " + product.id);
+      }
+      menuProducts[product.id] = {
+        name: product.name,
+        price: product.price
+      };
+    });
+
+    renderMenu(products);
+    cartItems.push(...loadCart(menuProducts));
+    promoApplied = loadPromo();
+    if (promoApplied) {
+      document.getElementById("promo-code").value = "NAZAKTO10";
+      const msg = document.getElementById("discount-msg");
+      msg.innerText = "10% Discount applied!";
+      msg.style.color = "green";
+    }
+    renderCart();
+  } catch (error) {
+    console.error("Could not load the menu.", error);
+    status.innerText = "Menu load nahi ho saka. Meharbani karke page refresh karein.";
+    status.classList.add("menu-error");
   }
-});
+}
+
+document.getElementById("menu-search").addEventListener("input", applyMenuFilters);
 
 function clearCart() {
   cartItems.length = 0;
@@ -435,12 +544,4 @@ window.applyPromo = applyPromo;
 window.placeOrder = placeOrder;
 window.clearCart = clearCart;
 
-// Saved data ko restore karke customer aur kitchen views render karein.
-cartItems.push(...loadCart(menuProducts));
-promoApplied = loadPromo();
-if (promoApplied) {
-  document.getElementById("promo-code").value = "NAZAKTO10";
-  const msg = document.getElementById("discount-msg");
-  msg.innerText = "10% Discount applied!";
-  msg.style.color = "green";
-}
+loadMenu();

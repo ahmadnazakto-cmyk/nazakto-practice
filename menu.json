@@ -1,0 +1,56 @@
+[
+  {
+    "id": "burger-zinger",
+    "name": "Zinger Burger",
+    "category": "burgers",
+    "description": "Crispy chicken fillet with special sauce",
+    "price": 550,
+    "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80",
+    "imageAlt": "Zinger burger with a crispy chicken fillet, lettuce, and sauce"
+  },
+  {
+    "id": "burger-beef-cheese",
+    "name": "Beef Cheese Burger",
+    "category": "burgers",
+    "description": "Juicy beef patty with melted cheddar",
+    "price": 700,
+    "image": "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=80",
+    "imageAlt": "Beef cheeseburger topped with melted cheese and fresh vegetables"
+  },
+  {
+    "id": "pizza-chicken-tikka",
+    "name": "Chicken Tikka Pizza",
+    "category": "pizzas",
+    "description": "Medium smoky tikka pizza with extra cheese",
+    "price": 1200,
+    "image": "https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&w=800&q=80",
+    "imageAlt": "Chicken tikka pizza topped with cheese and herbs"
+  },
+  {
+    "id": "pizza-fajita-supreme",
+    "name": "Fajita Supreme Pizza",
+    "category": "pizzas",
+    "description": "Spicy fajita chicken, olives & capsicum",
+    "price": 1350,
+    "image": "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80",
+    "imageAlt": "Fajita-style pizza with chicken, olives, capsicum, and cheese"
+  },
+  {
+    "id": "drink-mint-margarita",
+    "name": "Mint Margarita",
+    "category": "drinks",
+    "description": "Fresh chilled mint and lemon drink",
+    "price": 250,
+    "image": "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80",
+    "imageAlt": "Chilled mint and lemon drink served over ice"
+  },
+  {
+    "id": "drink-fresh-lime-soda",
+    "name": "Fresh Lime Soda",
+    "category": "drinks",
+    "description": "Chilled sparkling lime with black salt",
+    "price": 180,
+    "image": "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=800&q=80",
+    "imageAlt": "Sparkling lime soda served cold with citrus and ice"
+  }
+]
