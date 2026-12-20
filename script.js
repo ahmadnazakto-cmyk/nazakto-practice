@@ -301,12 +301,13 @@ function clearCart() {
   document.querySelector(".order-btn").disabled = true;
 }
 
-// Order confirm karne ka function
-function placeOrder() {
+// Order confirm karte waqt simulated network delay aur errors handle karein.
+async function placeOrder() {
   const name = document.getElementById("cust-name").value.trim();
   const phone = document.getElementById("cust-phone").value.trim();
   const address = document.getElementById("cust-address").value.trim();
   const statusMsg = document.getElementById("order-status");
+  const orderButton = document.querySelector(".order-btn");
 
   if (count === 0) {
     statusMsg.style.color = "#dc3545";
@@ -327,48 +328,77 @@ function placeOrder() {
     return;
   }
 
-  // Discount ke baad final bill aur random Order ID banayein
-  const finalPaid = document.getElementById("total-bill").innerText;
-  let orderId;
-  do {
-    orderId = "NZK-" + Math.floor(1000 + Math.random() * 9000);
-  } while (restaurantOrders.some(function(order) {
-    return order.orderId === orderId;
-  }));
+  orderButton.disabled = true;
+  orderButton.innerText = "Placing order...";
+  statusMsg.style.color = "#007bff";
+  statusMsg.innerText = "Placing order...";
 
-  restaurantOrders.push({
-    orderId: orderId,
-    customerName: name,
-    items: cartItems.map(function(item) {
-      return {
-        productId: item.productId,
-        name: item.name,
-        price: item.price,
-        quantity: item.quantity
-      };
-    }),
-    totalBill: Number(finalPaid),
-    status: orderStatuses[0]
-  });
-  saveOrders(restaurantOrders);
-  renderAdminOrders();
+  let orderSaved = false;
+  try {
+    await new Promise(function(resolve) {
+      setTimeout(resolve, 600);
+    });
 
-  statusMsg.style.color = "#28a745";
-  statusMsg.innerText = "Shukriya " + name + "! Yeh training demo hai; koi real order ya payment nahi hui.";
+    // Discount ke baad final bill aur random Order ID banayein
+    const finalPaid = document.getElementById("total-bill").innerText;
+    let orderId;
+    do {
+      orderId = "NZK-" + Math.floor(1000 + Math.random() * 9000);
+    } while (restaurantOrders.some(function(order) {
+      return order.orderId === orderId;
+    }));
 
-  // Live Order Receipt Card bharein aur screen par dikhayein
-  document.getElementById("rec-id").innerText = orderId;
-  document.getElementById("rec-name").innerText = name;
-  document.getElementById("rec-phone").innerText = phone;
-  document.getElementById("rec-address").innerText = address;
-  document.getElementById("rec-total").innerText = finalPaid;
-  document.getElementById("order-receipt").style.display = "block";
+    restaurantOrders.push({
+      orderId: orderId,
+      customerName: name,
+      items: cartItems.map(function(item) {
+        return {
+          productId: item.productId,
+          name: item.name,
+          price: item.price,
+          quantity: item.quantity
+        };
+      }),
+      totalBill: Number(finalPaid),
+      status: orderStatuses[0]
+    });
+    saveOrders(restaurantOrders);
+    orderSaved = true;
+    renderAdminOrders();
 
-  // Order ke baad cart aur form reset karein
-  clearCart();
-  document.getElementById("cust-name").value = "";
-  document.getElementById("cust-phone").value = "";
-  document.getElementById("cust-address").value = "";
+    statusMsg.style.color = "#28a745";
+    statusMsg.innerText = "Shukriya " + name + "! Yeh training demo hai; koi real order ya payment nahi hui.";
+
+    // Live Order Receipt Card bharein aur screen par dikhayein
+    document.getElementById("rec-id").innerText = orderId;
+    document.getElementById("rec-name").innerText = name;
+    document.getElementById("rec-phone").innerText = phone;
+    document.getElementById("rec-address").innerText = address;
+    document.getElementById("rec-total").innerText = finalPaid;
+    document.getElementById("order-receipt").style.display = "block";
+
+    // Order ke baad cart aur form reset karein
+    clearCart();
+    document.getElementById("cust-name").value = "";
+    document.getElementById("cust-phone").value = "";
+    document.getElementById("cust-address").value = "";
+  } catch (error) {
+    console.error("Could not place the order.", error);
+    if (orderSaved) {
+      clearCart();
+      document.getElementById("cust-name").value = "";
+      document.getElementById("cust-phone").value = "";
+      document.getElementById("cust-address").value = "";
+      statusMsg.style.color = "#28a745";
+      statusMsg.innerText = "Order place ho gaya, lekin receipt show nahi ho saki. Kitchen view check karein.";
+    } else {
+      statusMsg.style.color = "#dc3545";
+      statusMsg.innerText = "Order place nahi ho saka. Meharbani karke dobara koshish karein.";
+    }
+  } finally {
+    orderButton.innerText = "Place Order";
+    orderButton.disabled = count === 0;
+  }
 }
 
 function applyPromo() {
@@ -384,7 +414,6 @@ function applyPromo() {
   } else {
     promoApplied = false;
     savePromo(promoApplied);
-    msg.innerText = "Invalid promo code!";
     msg.style.color = "red";
     updateBill();
   }
