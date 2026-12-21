@@ -1,4 +1,4 @@
-import { loadCart, loadPromo, saveCart, saveOrders, savePromo } from "./storage.js";
+import { loadCart, loadOrders, loadPromo, saveCart, saveOrders, savePromo } from "./storage.js";
 
 let count = 0;
 let total = 0;
@@ -394,6 +394,8 @@ async function loadMenu() {
       };
     });
 
+    restaurantOrders.push(...loadOrders(menuProducts, orderStatuses));
+    renderAdminOrders();
     renderMenu(products);
     cartItems.push(...loadCart(menuProducts));
     promoApplied = loadPromo();
