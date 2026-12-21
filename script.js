@@ -45,6 +45,12 @@ function renderAdminOrders() {
     const customer = document.createElement("p");
     customer.innerText = "Customer: " + order.customerName;
 
+    const phone = document.createElement("p");
+    phone.innerText = "Phone: " + order.customerPhone;
+
+    const address = document.createElement("p");
+    address.innerText = "Address: " + order.customerAddress;
+
     const items = document.createElement("p");
     items.innerText = "Items: " + order.items.map(function(item) {
       return item.name + " × " + item.quantity;
@@ -76,6 +82,8 @@ function renderAdminOrders() {
 
     orderCard.appendChild(orderTitle);
     orderCard.appendChild(customer);
+    orderCard.appendChild(phone);
+    orderCard.appendChild(address);
     orderCard.appendChild(items);
     orderCard.appendChild(bill);
     orderCard.appendChild(status);
@@ -120,10 +128,13 @@ function updateOrderStatus(orderId, nextStatus) {
   renderAdminOrders();
 }
 
-// Sirf Completed orders ko list aur localStorage dono se hatayein.
+// Finished orders ko list aur localStorage dono se hatayein.
 function clearCompletedOrders() {
   for (let index = restaurantOrders.length - 1; index >= 0; index -= 1) {
-    if (restaurantOrders[index].status === "Completed") {
+    if (
+      restaurantOrders[index].status === "Completed" ||
+      restaurantOrders[index].status === "Rejected"
+    ) {
       restaurantOrders.splice(index, 1);
     }
   }
@@ -160,6 +171,9 @@ function addToCart(productId) {
     console.error("Could not add an unknown menu product to the cart:", productId);
     return;
   }
+
+  document.getElementById("order-receipt").style.display = "none";
+  document.getElementById("order-status").innerText = "";
 
   const existingItem = cartItems.find(function(item) {
     return item.productId === productId;
@@ -415,7 +429,12 @@ async function loadMenu() {
 
 document.getElementById("menu-search").addEventListener("input", applyMenuFilters);
 
-function clearCart() {
+function clearCart(preserveReceipt) {
+  if (!preserveReceipt) {
+    document.getElementById("order-receipt").style.display = "none";
+    document.getElementById("order-status").innerText = "";
+  }
+
   cartItems.length = 0;
   saveCart(cartItems);
   count = 0;
@@ -480,6 +499,8 @@ async function placeOrder() {
     restaurantOrders.push({
       orderId: orderId,
       customerName: name,
+      customerPhone: phone,
+      customerAddress: address,
       items: cartItems.map(function(item) {
         return {
           productId: item.productId,
@@ -507,7 +528,7 @@ async function placeOrder() {
     document.getElementById("order-receipt").style.display = "block";
 
     // Order ke baad cart aur form reset karein
-    clearCart();
+    clearCart(true);
     document.getElementById("cust-name").value = "";
     document.getElementById("cust-phone").value = "";
     document.getElementById("cust-address").value = "";
@@ -543,6 +564,9 @@ function applyPromo() {
   } else {
     promoApplied = false;
     savePromo(promoApplied);
+    msg.innerText = code === ""
+      ? "Please enter a promo code."
+      : "Invalid promo code. Use NAZAKTO10 for 10% off.";
     msg.style.color = "red";
     updateBill();
   }
@@ -551,7 +575,7 @@ function applyPromo() {
 function updateBill() {
   let discount = 0;
   if (promoApplied) {
-    discount = total * 0.10;
+    discount = Math.round(total * 0.10);
   }
   const finalBill = total - discount;
   document.getElementById("total-bill").innerText = finalBill;

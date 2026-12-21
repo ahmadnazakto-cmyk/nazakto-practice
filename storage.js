@@ -153,6 +153,12 @@ export function loadOrders(menuProducts, orderStatuses) {
       orders.push({
         orderId: order.orderId,
         customerName: order.customerName,
+        customerPhone: typeof order.customerPhone === "string"
+          ? order.customerPhone
+          : "Not provided",
+        customerAddress: typeof order.customerAddress === "string"
+          ? order.customerAddress
+          : "Not provided",
         items: order.items.map(function(item) {
           return {
             productId: getSavedProductId(item, menuProducts),
