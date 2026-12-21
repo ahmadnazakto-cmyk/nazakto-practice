@@ -15,9 +15,23 @@ button {
 }
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 3px solid #1d4ed8;
   outline-offset: 2px;
+}
+
+button {
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, filter 160ms ease;
+}
+
+button:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+button:not(:disabled):active {
+  transform: translateY(1px);
 }
 
 .header {
@@ -144,6 +158,12 @@ input:focus-visible {
   padding: 16px;
   border-radius: 10px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(0,0,0,0.14);
 }
 
 /* Food photo load na ho to bhi card ka background neat nazar aaye */
@@ -305,7 +325,9 @@ input:focus-visible {
   margin-top: 15px;
   font-weight: bold;
   color: #28a745;
-}.receipt-box {
+}
+
+.receipt-box {
   margin-top: 20px;
   padding: 18px;
   background-color: #f0fdf4;
@@ -391,6 +413,56 @@ input:focus-visible {
   cursor: not-allowed;
 }
 
+/* Add-to-cart toast ko viewport ke andar rakhein */
+.toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 10;
+  max-width: calc(100vw - 40px);
+  padding: 12px 18px;
+  color: white;
+  background: #166534;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* Tablet aur chhoti screens par columns aur controls ko fit rakhein */
+@media (max-width: 768px) {
+  .menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .menu-controls {
+    max-width: none;
+  }
+
+  .filters button {
+    flex: 1 1 120px;
+  }
+
+  .kitchen-view,
+  .admin-orders-box,
+  .admin-order {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .admin-order {
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Chhoti screens par spacing aur controls ko fit rakhein */
 @media (max-width: 480px) {
   body {
@@ -398,7 +470,7 @@ input:focus-visible {
   }
 
   .header h1 {
-    font-size: 1.65rem;
+    font-size: 1.5rem;
   }
 
   .view-switcher {
@@ -412,6 +484,15 @@ input:focus-visible {
 
   .menu {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filters {
+    gap: 8px;
+  }
+
+  .filters button {
+    flex: 1 1 100%;
+    width: 100%;
   }
 
   .cart-box {
@@ -436,4 +517,10 @@ input:focus-visible {
     padding-right: 12px;
     padding-left: 12px;
   }
-}
+
+  .toast {
+    right: 12px;
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+  }
+} 

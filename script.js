@@ -8,6 +8,21 @@ const menuProducts = {};
 let activeCategory = "all";
 const restaurantOrders = [];
 const orderStatuses = ["Pending", "Accepted", "Preparing", "Ready", "Completed"];
+let toastTimer;
+
+// Add-to-cart tasdeeq ko do seconds ke liye screen par dikhayein.
+function showCartToast() {
+  const toast = document.getElementById("cart-toast");
+  window.clearTimeout(toastTimer);
+  toast.innerText = "";
+  toast.innerText = "Added to cart!";
+  toast.classList.add("is-visible");
+
+  toastTimer = window.setTimeout(function() {
+    toast.classList.remove("is-visible");
+    toast.innerText = "";
+  }, 2000);
+}
 
 function renderAdminOrders() {
   const list = document.getElementById("admin-orders");
@@ -163,6 +178,7 @@ function addToCart(productId) {
 
   saveCart(cartItems);
   renderCart();
+  showCartToast();
 }
 
 function changeQuantity(productId, change) {
@@ -311,6 +327,9 @@ function renderMenu(products) {
 
 function filterMenu(category) {
   activeCategory = category;
+  document.querySelectorAll(".filters button").forEach(function(button) {
+    button.setAttribute("aria-pressed", String(button.dataset.category === category));
+  });
   applyMenuFilters();
 }
 
@@ -322,7 +341,6 @@ function applyMenuFilters() {
   }
 
   let visibleCount = 0;
-
   cards.forEach(function(card) {
     const matchesCategory = activeCategory === "all" ||
       card.dataset.category === activeCategory;

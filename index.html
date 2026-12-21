@@ -24,15 +24,15 @@
   <!-- Menu ko naam aur category ke zariye search/filter karein -->
   <div class="menu-controls">
     <label for="menu-search">Search menu</label>
-    <input type="search" id="menu-search" placeholder="Search menu items...">
+    <input type="search" id="menu-search" aria-label="Search menu items" placeholder="Search menu items...">
   </div>
 
   <!-- Category Buttons -->
   <div class="filters">
-    <button aria-label="Show all menu items" onclick="filterMenu('all')">All</button>
-    <button aria-label="Show burgers" onclick="filterMenu('burgers')">Burgers</button>
-    <button aria-label="Show pizzas" onclick="filterMenu('pizzas')">Pizzas</button>
-    <button aria-label="Show drinks" onclick="filterMenu('drinks')">Drinks</button>
+    <button type="button" data-category="all" aria-label="Show all menu items" aria-pressed="true" onclick="filterMenu('all')">All</button>
+    <button type="button" data-category="burgers" aria-label="Show burgers" aria-pressed="false" onclick="filterMenu('burgers')">Burgers</button>
+    <button type="button" data-category="pizzas" aria-label="Show pizzas" aria-pressed="false" onclick="filterMenu('pizzas')">Pizzas</button>
+    <button type="button" data-category="drinks" aria-label="Show drinks" aria-pressed="false" onclick="filterMenu('drinks')">Drinks</button>
   </div>
 
   <!-- Menu cards menu.json se JavaScript ke zariye load honge -->
@@ -48,20 +48,20 @@
       <input type="text" id="promo-code" aria-label="Promo code" placeholder="Promo code (e.g. NAZAKTO10)">
       <button type="button" aria-label="Apply promo code" onclick="applyPromo()">Apply</button>
 </div>
-<p id="discount-msg"></p>
+<p id="discount-msg" role="status" aria-live="polite"></p>
         <button class="clear-btn" aria-label="Clear cart" onclick="clearCart()">Clear Cart</button>
     <hr style="margin: 20px 0;">
 <h3>Delivery Details</h3>
 <div class="checkout-form">
   <label for="cust-name">Name</label>
-  <input type="text" id="cust-name" placeholder="Apna Naam Likhein (e.g. Ali)">
+  <input type="text" id="cust-name" aria-label="Delivery name" placeholder="Apna Naam Likhein (e.g. Ali)">
   <label for="cust-phone">Phone</label>
-  <input type="text" id="cust-phone" placeholder="Phone Number (e.g. 0300-1234567)">
+  <input type="text" id="cust-phone" aria-label="Delivery phone number" placeholder="Phone Number (e.g. 0300-1234567)">
   <label for="cust-address">Address</label>
-  <input type="text" id="cust-address" placeholder="Delivery Address">
+  <input type="text" id="cust-address" aria-label="Delivery address" placeholder="Delivery Address">
   <button class="order-btn" aria-label="Place order" onclick="placeOrder()" disabled>Place Order</button>
 </div>
-<p id="order-status" class="order-msg"></p>
+<p id="order-status" class="order-msg" role="status" aria-live="polite"></p>
 <!-- Live Order Receipt Card -->
   <div id="order-receipt" class="receipt-box" style="display: none;">
     <h3>🧾 NAZAKTO Order Receipt</h3>
@@ -85,4 +85,7 @@
   </section>
   </section>
 
-  <script type="module" src="script.js"></script>
+  <!-- Add-to-cart action ke liye screen-reader friendly toast -->
+  <div id="cart-toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="script.js"></script> 
