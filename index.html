@@ -59,6 +59,11 @@
   <input type="text" id="cust-phone" aria-label="Delivery phone number" placeholder="Phone Number (e.g. 0300-1234567)">
   <label for="cust-address">Address</label>
   <input type="text" id="cust-address" aria-label="Delivery address" placeholder="Delivery Address">
+  <label for="payment-outcome">Payment outcome</label>
+  <select id="payment-outcome">
+    <option value="paid">Simulated Payment: Success</option>
+    <option value="failed">Simulated Payment: Fail</option>
+  </select>
   <button class="order-btn" aria-label="Place order" onclick="placeOrder()" disabled>Place Order</button>
 </div>
 <p id="order-status" class="order-msg" role="status" aria-live="polite"></p>
@@ -70,6 +75,8 @@
     <p><strong>Phone:</strong> <span id="rec-phone"></span></p>
     <p><strong>Address:</strong> <span id="rec-address"></span></p>
     <p><strong>Order Total:</strong> Rs. <span id="rec-total"></span></p>
+    <p><strong>Payment Status:</strong> <span id="rec-payment-status"></span></p>
+    <p><strong>Payment Reference:</strong> <span id="rec-payment-ref"></span></p>
     <p class="receipt-note">Yeh receipt sirf training demo ke liye hai; koi real payment nahi hui.</p>
   </div>
   </div>

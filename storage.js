@@ -162,7 +162,13 @@ export function loadOrders(menuProducts, orderStatuses) {
           };
         }),
         totalBill: order.totalBill,
-        status: savedStatus
+        status: savedStatus,
+        paymentStatus: typeof order.paymentStatus === "string"
+          ? order.paymentStatus
+          : "Paid",
+        paymentRef: typeof order.paymentRef === "string"
+          ? order.paymentRef
+          : ""
       });
     }
     return orders;

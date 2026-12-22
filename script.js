@@ -9,6 +9,7 @@ let activeCategory = "all";
 const restaurantOrders = [];
 const orderStatuses = ["Pending", "Accepted", "Preparing", "Ready", "Completed"];
 let toastTimer;
+let isSubmitting = false;
 
 // Add-to-cart tasdeeq ko do seconds ke liye screen par dikhayein.
 function showCartToast() {
@@ -53,6 +54,9 @@ function renderAdminOrders() {
     const bill = document.createElement("p");
     bill.innerText = "Total: Rs. " + order.totalBill;
 
+    const payment = document.createElement("p");
+    payment.innerText = "Payment: " + order.paymentStatus + " (" + order.paymentRef + ")";
+
     const status = document.createElement("p");
     status.innerText = "Status: " + order.status;
 
@@ -78,6 +82,7 @@ function renderAdminOrders() {
     orderCard.appendChild(customer);
     orderCard.appendChild(items);
     orderCard.appendChild(bill);
+    orderCard.appendChild(payment);
     orderCard.appendChild(status);
     orderCard.appendChild(statusActions);
     list.appendChild(orderCard);
@@ -116,6 +121,9 @@ function updateOrderStatus(orderId, nextStatus) {
   }
 
   order.status = nextStatus;
+  if (nextStatus === "Rejected" && order.paymentStatus === "Paid") {
+    order.paymentStatus = "Refunded";
+  }
   saveOrders(restaurantOrders);
   renderAdminOrders();
 }
@@ -432,6 +440,10 @@ function clearCart() {
 
 // Order confirm karte waqt simulated network delay aur errors handle karein.
 async function placeOrder() {
+  if (isSubmitting) {
+    return;
+  }
+
   const name = document.getElementById("cust-name").value.trim();
   const phone = document.getElementById("cust-phone").value.trim();
   const address = document.getElementById("cust-address").value.trim();
@@ -457,6 +469,13 @@ async function placeOrder() {
     return;
   }
 
+  if (document.getElementById("payment-outcome").value === "failed") {
+    statusMsg.style.color = "#dc3545";
+    statusMsg.innerText = "Payment failed — order not placed";
+    return;
+  }
+
+  isSubmitting = true;
   orderButton.disabled = true;
   orderButton.innerText = "Placing order...";
   statusMsg.style.color = "#007bff";
@@ -468,14 +487,18 @@ async function placeOrder() {
       setTimeout(resolve, 600);
     });
 
-    // Discount ke baad final bill aur random Order ID banayein
-    const finalPaid = document.getElementById("total-bill").innerText;
+    // Menu data se final bill calculate karein, phir random IDs banayein.
+    const subtotal = cartItems.reduce(function(sum, item) {
+      return sum + menuProducts[item.productId].price * item.quantity;
+    }, 0);
+    const finalPaid = promoApplied ? subtotal * 0.9 : subtotal;
     let orderId;
     do {
       orderId = "NZK-" + Math.floor(1000 + Math.random() * 9000);
     } while (restaurantOrders.some(function(order) {
       return order.orderId === orderId;
     }));
+    const paymentRef = "PAY-" + Math.floor(1000 + Math.random() * 9000);
 
     restaurantOrders.push({
       orderId: orderId,
@@ -488,8 +511,10 @@ async function placeOrder() {
           quantity: item.quantity
         };
       }),
-      totalBill: Number(finalPaid),
-      status: orderStatuses[0]
+      totalBill: finalPaid,
+      status: orderStatuses[0],
+      paymentStatus: "Paid",
+      paymentRef: paymentRef
     });
     saveOrders(restaurantOrders);
     orderSaved = true;
@@ -504,6 +529,8 @@ async function placeOrder() {
     document.getElementById("rec-phone").innerText = phone;
     document.getElementById("rec-address").innerText = address;
     document.getElementById("rec-total").innerText = finalPaid;
+    document.getElementById("rec-payment-status").innerText = "Paid";
+    document.getElementById("rec-payment-ref").innerText = paymentRef;
     document.getElementById("order-receipt").style.display = "block";
 
     // Order ke baad cart aur form reset karein
@@ -525,6 +552,7 @@ async function placeOrder() {
       statusMsg.innerText = "Order place nahi ho saka. Meharbani karke dobara koshish karein.";
     }
   } finally {
+    isSubmitting = false;
     orderButton.innerText = "Place Order";
     orderButton.disabled = count === 0;
   }
